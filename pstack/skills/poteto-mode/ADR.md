@@ -16,3 +16,7 @@ upstream の `playbooks/bug-fix.md` は、テストを先に書く流れを **td
 ## PR 本文を pull-request で書く
 
 upstream は PR 本文を `## Why` から `## Verification` までの 6 つの見出しで 40 行以内に書かせ、`SKILL.md` は本文を目的から始めさせる。`playbooks/opening-a-pr.md` と `worker.md` では本文を Skill tool で `pull-request` を呼んで書かせ、`SKILL.md` の目的から始める対象から PR を外した。matt の `pull-request` は Summary を図や diff の形で見せ、変更が一目でわかるため。
+
+## OMP の相対 path の例を書式見本にする
+
+upstream の `references/omp-tools.md` は、相対 path を `skill://` の URL に読み替える例に、`why` から見た `../poteto-mode/references/codex-tools.md` を使う。`../<name>/<path>` の書式見本に変えた。この repo の `check-refs.sh` は `../` で始まる path を書いてあるファイルから解決するので、別のスキルから見た具体例を抜けと見なし、commit を止めるため。

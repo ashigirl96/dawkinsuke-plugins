@@ -3,32 +3,32 @@ diff -ruN -x ADR.md -x FORK.diff -x node_modules upstream/pstack-claude/plugins/
 +++ pstack/skills/poteto-mode/SKILL.md
 @@ -19,7 +19,7 @@
  
- 残りのきっかけはここにだけある:
+ 残りのきっかけはここにだけ置く:
  
--- 最初のメッセージ → ユーザーの目的と、それを満たす最小の変更を言い直してから進める。各 subagent への依頼文、PR の `## Why`、最終報告は目的から始める。
-+- 最初のメッセージ → ユーザーの目的と、それを満たす最小の変更を言い直してから進める。各 subagent への依頼文と最終報告は目的から始める。
- - エージェントを起こすときは、`Agent` の subagent でも background worker でも → その起動文の 1 行目を `Read <path>/worker.md before anything else.` にし、`<path>` はこのスキルのフォルダの絶対パスにする。operator のルールはスラッシュコマンドからしか読み込まれないスキルにあるので、他の方法では別のエージェントに届かない。起動文の残りは目的とタスクだけにし、`poteto-agent` にはこのファイルの絶対パスも添える。
- - 何かを走らせて決着がつく分岐 → 尋ねずに `playbooks/prototype.md` に従ってプロトタイプを作る。
- - コード → まずデータの形に名前を付ける。関数の境界をまたぐなら → **architect**。並列展開 → **swarm**。競作 → **arena**。意見の割れる設計 → **interrogate**。Bug fix のときだけ、**architect** の前に [focused-fix exception](playbooks/bug-fix.md#focused-fix-exception) を確かめる。
+-- 最初のメッセージ → ユーザーの目的と、それを満たす最小の変更を言い直してから進める。各サブエージェントへの指示、PR の `## Why`、最終報告は、その目的から書き始める。
++- 最初のメッセージ → ユーザーの目的と、それを満たす最小の変更を言い直してから進める。各サブエージェントへの指示と最終報告は、その目的から書き始める。
+ - エージェントを起こすときは、`Agent` のサブエージェントでも裏で動く作業者でも → 起動の指示の 1 行目を `Read <path>/worker.md before anything else.` にし、`<path>` はこのスキルのフォルダの絶対パスにする。操作者の決まりはスラッシュコマンドからしか読み込まれないスキルにあるので、他のエージェントへは他の方法では届かない。指示の残りは目的と作業だけにし、`poteto-agent` にはこのファイルの絶対パスも添える。
+ - 何かを動かせば決着がつく分かれ道 → 尋ねる代わりに `playbooks/prototype.md` に沿って試作する。
+ - コード → まずデータの形に名前を付ける。関数の境界をまたぐ → **architect**。並列に広げる → **swarm**。競わせて選ぶ → **arena**。設計に異論がある → **interrogate**。バグ修正に限り、**architect** の前に [絞った修正の例外](playbooks/bug-fix.md#focused-fix-exception) を確かめる。
 @@ -88,7 +88,7 @@
  
  ## サブエージェント
  
--**playbook の手順の中で直接起こす subagent には `subagent_type: "pstack:poteto-agent"` を使う。** プラグインの agent はプラグインの名前空間の下に登録される。素の名前 `poteto-agent` はエラーになる。`/poteto-mode` を受け取ったチャットは playbook を自分で進める。振り分け先のワークフロースキル（`interrogate`、`swarm`）は自分の `subagent_type` を設定する。それを尊重する。
-+**playbook の手順の中で直接起こす subagent には `subagent_type: "dawkinsuke:poteto-agent"` を使う。** プラグインの agent はプラグインの名前空間の下に登録される。素の名前 `poteto-agent` はエラーになる。`/poteto-mode` を受け取ったチャットは playbook を自分で進める。振り分け先のワークフロースキル（`interrogate`、`swarm`）は自分の `subagent_type` を設定する。それを尊重する。
+-**プレイブックの手順の中で直接起こすサブエージェントには `subagent_type: "pstack:poteto-agent"` を使う。** plugin のエージェントは plugin の名前空間に登録される。素の名前の `poteto-agent` はエラーになる。`/poteto-mode` を受けたチャットは、プレイブックを自分で進める。振り分け先のワークフローのスキル（`interrogate`、`swarm`）は自分で `subagent_type` を決める。それに従う。
++**プレイブックの手順の中で直接起こすサブエージェントには `subagent_type: "dawkinsuke:poteto-agent"` を使う。** plugin のエージェントは plugin の名前空間に登録される。素の名前の `poteto-agent` はエラーになる。`/poteto-mode` を受けたチャットは、プレイブックを自分で進める。振り分け先のワークフローのスキル（`interrogate`、`swarm`）は自分で `subagent_type` を決める。それに従う。
  
- **すべての `Agent` 呼び出しの既定。** `run_in_background: true`、ツールはすべて使える状態（MCP を外す subagent_type を選ばない）、文脈は埋め込まずファイルを指し示し、役割ごとに model を明示する（background worker も含む）。`/setup-pstack` は `pstack-models.md` を書き、その役割ごとの行が下の既定と、振り分け先スキル（`arena`、`swarm`、`interrogate`）の役割の model を上書きする。行のない役割は既定のままにする。`inherit-parent` か `auto` の行は、その役割を親の model で走らせるので、`Agent` 呼び出しで `model` を省く。`poteto-agent` は自分の model を持たないので、そのときは親の model で走る。各コードの playbook は自分の行（`feature, refactoring`、`bug-fix`、`perf-issue`、`hillclimb`）を、文章と判断は `judgment and prose` を、自明で機械的な編集は `swarm workers` を読む。
+ **すべての `Agent` 呼び出しの既定。** `run_in_background: true`、ツールをすべて使える状態（MCP を外す subagent_type を選ばない）、文脈を埋め込まずにファイルを指すこと、役割ごとに明示したモデル（裏で動く作業者も含む）。`/setup-pstack` は `pstack-models.md` を書き、その役割ごとの行が、下の既定と、振り分け先のスキル（`arena`、`swarm`、`interrogate`）の役割のモデルを上書きする。行の無い役割は既定のまま。`inherit-parent` か `auto` の行はその役割を親のモデルで動かすので、`Agent` 呼び出しで `model` を省く。`poteto-agent` は自分のモデルを決めないので、そのときは親のモデルで動く。コードのプレイブックはそれぞれ自分の行（`feature, refactoring`、`bug-fix`、`perf-issue`、`hillclimb`）を読み、文章と判断は `judgment and prose` を、自明な機械的編集は `swarm workers` を読む。
  
 diff -ruN -x ADR.md -x FORK.diff -x node_modules upstream/pstack-claude/plugins/pstack/skills/poteto-mode/playbooks/bug-fix.md pstack/skills/poteto-mode/playbooks/bug-fix.md
 --- upstream/pstack-claude/plugins/pstack/skills/poteto-mode/playbooks/bug-fix.md
 +++ pstack/skills/poteto-mode/playbooks/bug-fix.md
 @@ -10,7 +10,7 @@
- 2. 原因を二分探索する。候補の仮説を立て、1 つが残るまで消していく。影響を受けるサブシステムのトレースと、退行の経緯を知る **why** スキルで仮説の種をまく。毎回、残りの問題の範囲を最も削る分け方を選び、実行時の証拠を得て、消す。プログラムの状態がはっきりしないときは、計装やログを足し、コードが動くのに合わせて読む。推測しない。長い、またはしぶとい探索は Claude Code の `loop` スキルで回す。手順 3 の `architect` や `interrogate` の並列展開の前に、残った*仕組み*を実行時の証拠で確かめる。
- 3. 修正を計画する。関数の境界をまたぐなら、まず `architect`。設定した bug-fix model（既定は poteto-mode の Models の節）を使う subagent に、範囲をはっきり決めて実装を任せる。
- 4. 同じ場で確かめる。元の再現手順が今は通る。「決め手なし」や別の場での確認は合格ではない。そう明示する。ユニットテストが示すのは分岐の振る舞いで、バグがないことではない。
--5. 失敗する再現が修正より先に git の履歴に入るように commit を並べる。バグに安いローカルのテスト経路があるときは、失敗するテストを先に書く進め方について **tdd** スキルを見る。テストが高くつく、結合が重い、はっきりしないときは飛ばす。
-+5. 失敗する再現が修正より先に git の履歴に入るように commit を並べる。バグに安いローカルのテスト経路があるときは、失敗するテストを先に書く進め方について **pstack-tdd** スキルを見る。テストが高くつく、結合が重い、はっきりしないときは飛ばす。
-    これは **sequence-verifiable-units** 原則スキルの典型例で、失敗するテストが先、修正がその上に乗る。
+ 2. 原因を二分探索する。候補の仮説を立て、1 つが残るまで潰していく。影響を受けるサブシステムの追跡と、退行の経緯を見る **why** スキルから仮説の種を得る。毎回、残る問題の範囲を最も大きく削る分け方を選び、実行時の証拠を取り、潰す。プログラムの状態がはっきりしないときは、計測やログを足し、コードが動くところで読む。推測しない。長引く探索や手強い探索は Claude Code の `loop` スキルで回す。手順 3 の `architect` や `interrogate` の展開の前に、残った*仕組み*を実行時の証拠で確かめる。
+ 3. 修正を計画する。関数の境界をまたぐなら、まず `architect`。設定したバグ修正用のモデル（既定は poteto-mode の Models 節）を使うサブエージェントに、範囲をはっきり決めて実装を任せる。
+ 4. 同じ面で確かめる。元の再現が今は通る。「決着がつかない」や違う面での確認は合格ではない。そう明示する。ユニットテストが示すのは分岐の振る舞いで、バグが無いことではない。
+-5. 失敗する再現が git の履歴で修正より先に入るよう、commit を並べる。バグに手元で安く試せるテストの道があるときは、失敗するテストを先に書く流れを **tdd** スキルで見る。テストが高くつく、結合が重い、はっきりしないときは飛ばす。
++5. 失敗する再現が git の履歴で修正より先に入るよう、commit を並べる。バグに手元で安く試せるテストの道があるときは、失敗するテストを先に書く流れを **pstack-tdd** スキルで見る。テストが高くつく、結合が重い、はっきりしないときは飛ばす。
+    これが **sequence-verifiable-units** の原則スキルの典型で、失敗するテストが先、修正がその上に乗る。
  6. **Opening a PR** を進める。
  
 diff -ruN -x ADR.md -x FORK.diff -x node_modules upstream/pstack-claude/plugins/pstack/skills/poteto-mode/playbooks/opening-a-pr.md pstack/skills/poteto-mode/playbooks/opening-a-pr.md
@@ -36,19 +36,31 @@ diff -ruN -x ADR.md -x FORK.diff -x node_modules upstream/pstack-claude/plugins/
 +++ pstack/skills/poteto-mode/playbooks/opening-a-pr.md
 @@ -4,6 +4,6 @@
  
- trunk から切った git worktree で作業し、関係のない作業を入れない。小さく取り込める commit に rebase する。commit の前に差分に `/deslop` をかける。worktree から commit、merge、deploy する前に、動いているエージェントを一覧にし、それを掴んでいるものをすべて止める。自分が起こしていない孫も含む。止まったことをそれぞれ確かめ、`git status` を流し、出そうとしているツリーを読む。
+ trunk から切った git worktree で作業し、関係の無い作業は入れない。小さく取り込める commit に rebase する。commit の前に差分へ `/deslop` を流す。worktree から commit・merge・deploy する前に、動いているエージェントを並べ、自分が起こしていない孫も含めて、その worktree を握っているものをすべて止める。止まったことを 1 つずつ確かめ、`git status` を流し、出そうとしている tree を読む。
  
--タイトル: `type(scope): subject`。変更を担う実際のシンボルがあればその名前を出す。本文: 1 分で読める 40 行以内の説明で、次の `##` 見出しをこの順で使い、空のものは落とす: `## Why`、`## What changed`、`## Scope`、`## Tradeoffs`（レビュアーが聞いてきそうな、退けた代案だけ）、`## Blast Radius`、`## Verification`。
-+タイトル: `type(scope): subject`。変更を担う実際のシンボルがあればその名前を出す。本文: Skill tool で `pull-request` を呼ぶ。
+-タイトル: `type(scope): subject`。変更を担う実在のシンボルがあれば、その名前を入れる。本文: 1 分で読める 40 行未満の説明で、次の `##` 見出しをこの順に置き、空のものは落とす: `## Why`、`## What changed`、`## Scope`、`## Tradeoffs`（レビュアーが聞いてきそうな、退けた代案だけ）、`## Blast Radius`、`## Verification`。
++タイトル: `type(scope): subject`。変更を担う実在のシンボルがあれば、その名前を入れる。本文: Skill tool で `pull-request` を呼ぶ。
  
- 後続の PR は base branch で積み重ねる。PR は run の PR ツールで `draft: false` にして、レビュー可能な状態で開く。そのツールがなければ、`--draft` を付けずに `gh pr create` を使うか、Origin の CLI がリポジトリを解決できるときは `origin pr create --status open` を使う。PR を開いても babysit は始まらない。
+ 続きの PR は base branch で積む。PR は ready の状態で、その run の PR ツールから `draft: false` で開く。それが無ければ `--draft` を付けずに `gh pr create` を使うか、Origin の CLI が repository を解決できるときは `origin pr create --status open` を使う。PR を開いても babysit は始まらない。
+diff -ruN -x ADR.md -x FORK.diff -x node_modules upstream/pstack-claude/plugins/pstack/skills/poteto-mode/references/omp-tools.md pstack/skills/poteto-mode/references/omp-tools.md
+--- upstream/pstack-claude/plugins/pstack/skills/poteto-mode/references/omp-tools.md
++++ pstack/skills/poteto-mode/references/omp-tools.md
+@@ -2,7 +2,7 @@
+ 
+ OMP はこれらのスキルを、入れた pstack の marketplace の plugin から読み込む。pstack のスキルの URL は、OMP のスキル一覧が `pstack/<name>` と名付けるときは `skill://pstack/<name>`、それ以外は `skill://<name>` で、その中のファイルはその URL に `/<path>` を続けたもの。OMP はスキルの名前を優先順位の最も高い 1 つの写しにだけ与え、pstack の写しを `pstack/<name>` と名付けるのは、別のスキルが素の名前を持つとき（プロジェクトの `.claude/skills/<name>/` か `.omp/skills/<name>/`、別の plugin のスキル、`reflect` で編集した写し）だけ。pstack のスキルを plugin のインストール先のパスで読まない。そこはユーザーが `tools.restrictedFolders` で制限したフォルダにあることがあり、そこでは読むたびに承認を求められ、対話の UI が無ければ読み込みは拒まれる。対話で呼ぶときは OMP が示す名前を使う。Claude Code の `pstack:` の接頭辞は OMP のスキル名ではない。
+ 
+-poteto-mode が `poteto-agent` への指示に自分の絶対パスを求めるところでは、poteto-mode の URL を書く。エージェントの起動の指示の 1 行目 `Read <path>/worker.md before anything else.` は `Read skill://poteto-mode/worker.md before anything else.` になり、一覧が `pstack/poteto-mode` と名付けるときは `Read skill://pstack/poteto-mode/worker.md before anything else.` になる。相対リンクはそれを持つスキルのディレクトリを起点に解決し、その結果を行き着いたスキルの URL を通して読む: `why` からなら、`../poteto-mode/references/codex-tools.md` は poteto-mode の URL に `/references/codex-tools.md` を続けたもので、`../<name>/SKILL.md` はそのスキルの URL。OMP は `skill://` の URL の中の `..` を拒む。
++poteto-mode が `poteto-agent` への指示に自分の絶対パスを求めるところでは、poteto-mode の URL を書く。エージェントの起動の指示の 1 行目 `Read <path>/worker.md before anything else.` は `Read skill://poteto-mode/worker.md before anything else.` になり、一覧が `pstack/poteto-mode` と名付けるときは `Read skill://pstack/poteto-mode/worker.md before anything else.` になる。相対リンクはそれを持つスキルのディレクトリを起点に解決し、その結果を行き着いたスキルの URL を通して読む: 別のスキルからなら、`../<name>/<path>` はそのスキルの URL に `/<path>` を続けたもので、`../<name>/SKILL.md` はそのスキルの URL。OMP は `skill://` の URL の中の `..` を拒む。
+ 
+ スキルが、入れた plugin の下のスクリプトを `<plugin>/skills/<name>/<path>` として流すところでは、スキルの URL に `realpath` が出す物理パスで、リポジトリの作業ディレクトリから流す: `node "$(realpath skill://poteto-mode)/scripts/check-playbooks.mjs"`。制限したフォルダは `bash` 呼び出しに、コマンドの文字列ではなく作業ディレクトリで当たるので、スキルの中へ `cd` しない。
+ 
 diff -ruN -x ADR.md -x FORK.diff -x node_modules upstream/pstack-claude/plugins/pstack/skills/poteto-mode/worker.md pstack/skills/poteto-mode/worker.md
 --- upstream/pstack-claude/plugins/pstack/skills/poteto-mode/worker.md
 +++ pstack/skills/poteto-mode/worker.md
 @@ -7,5 +7,5 @@
- - 人に質問を見せるツールは呼ばない。取り消せる選択は自分でして、何を選んだか、なぜかを言う。止まるのは、deploy、データの削除、共有ブランチへの force-push、run の外の人へのメッセージのときだけ。
- - PR は必ずレビュー可能な状態で開き、draft にしない。
+ - 人に質問を見せるツールを呼ばない。取り消せる選択はして、何を選んだか、なぜかを言う。止まるのは、deploy、データの削除、共有の branch への force-push、run の外の誰かへのメッセージのときだけ。
+ - PR はすべてレビュー待ちで開き、下書きにはしない。
  - PR のタイトル: `type(scope): subject`。
--- PR の本文: 40 行以内で、次の `##` 見出しをこの順で使い、空のものは落とす: `Why`、`What changed`、`Scope`、`Tradeoffs`、`Blast Radius`、`Verification`。
+-- PR の本文: 多くて 40 行で、次の `##` 見出しをこの順に置き、空のものは落とす: `Why`、`What changed`、`Scope`、`Tradeoffs`、`Blast Radius`、`Verification`。
 +- PR の本文: Skill tool で `pull-request` を呼ぶ。
- - 証拠のログ、実行履歴、長い表はファイルか PR のコメントに置き、本文からリンクする。
+ - 証拠のログ、実行の履歴、長い表はファイルか PR のコメントに置き、本文からリンクする。

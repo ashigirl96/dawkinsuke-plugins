@@ -19,9 +19,9 @@ skill_refs() {
 	prose "$1" | grep -oE '(`[a-z0-9-]+`|\*\*[a-z0-9-]+\*\*)( skill)?' | grep -vE '^\*\*[a-z0-9]+\*\*$' | sed 's/[`*]//g; s/ skill$//' || true
 }
 
-# ADR.md は fork の経緯の記録で、スキルの実行中には読まれない。
+# ADR.md は fork の経緯の記録で、スキルの実行中には読まれない。node_modules は script の依存で、スキルの文書ではない。
 skill_docs() {
-	find -L "$1" -name '*.md' ! -name ADR.md | sort
+	find -L "$1" -name node_modules -prune -o -name '*.md' ! -name ADR.md -print | sort
 }
 
 # ファイル $1 からの参照 $2 が指す path。Claude は symlink 側の path を base directory として受け取るので、.. は cd で文字列として畳む。

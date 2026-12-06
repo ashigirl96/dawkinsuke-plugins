@@ -8,13 +8,14 @@ cd "$tmp/r"
 
 fail() { echo "FAIL: $1"; exit 1; }
 
-echo mattpocock-skills/wait-what > upstream/exclude.txt
+# teach は pstack 側と名前がぶつかるので、どの段でも除外に残す。
+printf 'mattpocock-skills/wait-what\nmattpocock-skills/teach\n' > upstream/exclude.txt
 ln -sfn ../../upstream/mattpocock-skills/skills/productivity/wait-what matt/skills/wait-what
 sh scripts/sync-skills.sh > out
 [ ! -e matt/skills/wait-what ] || fail "excluded skill is still linked"
 grep -qx 'removed wait-what (excluded)' out || fail "removal not reported"
 
-: > upstream/exclude.txt
+echo mattpocock-skills/teach > upstream/exclude.txt
 sh scripts/sync-skills.sh > out
 [ -L matt/skills/wait-what ] || fail "un-excluded skill was not linked"
 

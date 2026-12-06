@@ -8,4 +8,4 @@ export BH_RECORD=0
 export PATH="$_bh_state/.venv/bin:$PATH"
 export BROWSER_USE_OFFLINE=1
 export BH_RUNTIME_DIR="$BH_HOME/runtime"   # 通信口は固定する。BH_TMP_DIR だけ指定すると通信口もそちらへ動き、動いている daemon を見失う
-export BH_TMP_DIR=/tmp/browser-harness     # 写しと記録は macOS の /tmp の掃除に任せる
+export BH_TMP_DIR="$(getconf DARWIN_USER_TEMP_DIR)browser-harness"   # 写しはログイン中の画面を含むので、誰でも作れる /tmp でなく利用者だけの一時ディレクトリに置き、掃除は macOS に任せる

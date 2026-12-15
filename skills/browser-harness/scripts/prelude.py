@@ -1,6 +1,6 @@
 import json, os, time
 
-SHOTS = os.environ["BH_TMP_DIR"] + "/"
+SHOTS = os.environ["BH_TMP_DIR"] + "/" + os.environ.get("BH_OWNER", "default") + "-"
 
 
 def center_of(selector, text=None):
@@ -31,10 +31,13 @@ def set_input(selector, value):
 
 
 def shot(name):
-    capture_screenshot(SHOTS + name + ".png")
+    path = SHOTS + name + ".png"
+    capture_screenshot(path)
+    print("shot:", path)
+    return path
 
 
-import subprocess, uuid
+import fcntl, subprocess, uuid
 
 BRAVE = "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser"
 
@@ -70,22 +73,25 @@ def _emulate_focus():
 def open_in_profile(profile_dir, url, timeout=10):
     """profile_dir（例: "Profile 3"）に自分のタブを開いて current にし、利用者の選択中のタブと前面のアプリを戻す。"""
     # CDP はフォーカスの無いプロファイルにタブを作れないので、起動中の Brave に --profile-directory で開かせる
-    app, tabs = _front_app(), _active_tabs()
-    nonce = "bh-" + uuid.uuid4().hex[:12]
-    subprocess.Popen([BRAVE, f"--profile-directory={profile_dir}", f"data:text/html,<title>{nonce}</title>"],
-                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    deadline = time.time() + timeout
-    while not (tid := next((t["targetId"] for t in cdp("Target.getTargets")["targetInfos"] if nonce in t["url"]), None)):
-        if time.time() > deadline:
-            raise RuntimeError(f"no tab opened in {profile_dir}")
-        time.sleep(0.2)
-    switch_tab(tid)
-    _emulate_focus()
-    moved = {w for w, t in _active_tabs().items() if tabs.get(w) != t}
-    _restore_active_tabs(tabs)
-    front_after = _front_app()
-    if app and app != "Brave Browser" and front_after != app:
-        subprocess.run(["open", "-a", app])
+    # 並ぶエージェントが同時に開くと、互いの切り替えを「利用者の元の状態」として覚えて戻してしまうので 1 つずつ開く
+    with open(os.environ["BH_HOME"] + "/open_in_profile.lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        app, tabs = _front_app(), _active_tabs()
+        nonce = "bh-" + uuid.uuid4().hex[:12]
+        subprocess.Popen([BRAVE, f"--profile-directory={profile_dir}", f"data:text/html,<title>{nonce}</title>"],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        deadline = time.time() + timeout
+        while not (tid := next((t["targetId"] for t in cdp("Target.getTargets")["targetInfos"] if nonce in t["url"]), None)):
+            if time.time() > deadline:
+                raise RuntimeError(f"no tab opened in {profile_dir}")
+            time.sleep(0.2)
+        switch_tab(tid)
+        _emulate_focus()
+        moved = {w for w, t in _active_tabs().items() if tabs.get(w) != t}
+        _restore_active_tabs(tabs)
+        front_after = _front_app()
+        if app and app != "Brave Browser" and front_after != app:
+            subprocess.run(["open", "-a", app])
     print(f"open_in_profile: tab switched in windows {sorted(moved)}, front app {app} -> {front_after}, restored")
     goto_url(url)
     return tid

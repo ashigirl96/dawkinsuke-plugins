@@ -10,9 +10,10 @@ description: 利用者が普段使う Brave（ログイン済みのプロファ�
 Bash の呼び出しは毎回新しい shell なので、どの呼び出しも先頭で次を流す。
 
 ```sh
-source <このスキルの置き場>/scripts/env.sh   # BH_SCRIPTS と BH_HOME を置き、利用記録・感想の送信・更新の確認・録画を止める
-export BH_OWNER=<作業の名前>                  # 自分のタブの持ち主。並ぶエージェントは別の名前にする
+source <このスキルの置き場>/scripts/env.sh   # BH_SCRIPTS と BH_HOME を置き、BH_OWNER（自分のタブの持ち主）をセッションごとの名前にし、利用記録・感想の送信・更新の確認・録画を止める
 ```
+
+サブエージェントは親とセッション ID が同じなので、`env.sh` のあとに `export BH_OWNER="$BH_OWNER-<役目>"` を足して親と分ける。
 
 `browser-harness` が無いか `--version` が `scripts/install.sh` の `version` と違うときは、`sh <このスキルの置き場>/scripts/install.sh` を流す。版を上げるときは `version` を書き換え、新旧の `browser-harness skill` を比べて、運用の節と 1〜4 に食い違う変更が無いかを見る。
 
@@ -23,14 +24,14 @@ export BH_OWNER=<作業の名前>                  # 自分のタブの持ち主
 daemon が無いと、最初の呼び出しで Brave が「リモート デバッグを許可しますか？」を出して待つ。呼び出しを裏で走らせ、確認が出たら押す。
 
 ```sh
-(browser-harness > "$BH_TMP_DIR/wait.log" 2>&1 <<'PY'
+(browser-harness > "$BH_TMP_DIR/$BH_OWNER-wait.log" 2>&1 <<'PY'
 print(list_tabs())   # current_tab() は自分のタブが無いと空のタブを作るので使わない
 PY
 ) &
 pid=$!
-while kill -0 $pid 2>/dev/null && ! grep -q 'Allow remote debugging' "$BH_TMP_DIR/wait.log"; do sleep 0.25; done
-grep -q 'Allow remote debugging' "$BH_TMP_DIR/wait.log" && osascript "$BH_SCRIPTS/approve.applescript"
-wait $pid; cat "$BH_TMP_DIR/wait.log"
+while kill -0 $pid 2>/dev/null && ! grep -q 'Allow remote debugging' "$BH_TMP_DIR/$BH_OWNER-wait.log"; do sleep 0.25; done
+grep -q 'Allow remote debugging' "$BH_TMP_DIR/$BH_OWNER-wait.log" && osascript "$BH_SCRIPTS/approve.applescript"
+wait $pid; cat "$BH_TMP_DIR/$BH_OWNER-wait.log"
 ```
 
 - `approve.applescript` が `ready` を返せば繋がる。`browser-harness mac-approve` は英語の表記しか探さず、日本語表示の Brave では押せない。
@@ -61,7 +62,7 @@ PY
 - 擬装（`Emulation.setFocusEmulationEnabled`）が無いと、裏のタブの SPA は URL とタイトルだけ変わって画面が古いまま残る。
 - 要素は DOM の `data-qa`・`aria-label`・`role` で探し、位置を取って `click_at_xy` で押す。ダイアログのボタンは `[role=dialog] button` に絞る。
 - 文字は `cdp("Input.insertText", text=...)`、キーは `press_key("Enter")`。
-- 証拠は `shot("名前")` で `$BH_TMP_DIR/名前.png` に残し、`Read` で見る。
+- 証拠は `shot("名前")` で `$BH_TMP_DIR/<BH_OWNER>-名前.png` に残し、表示されるパスを `Read` で見る。
 - `activate_tab` は、利用者が見たいと言ったときだけ使う。
 
 ## 4. 片付ける

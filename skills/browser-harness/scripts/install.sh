@@ -1,7 +1,7 @@
 #!/bin/sh
 # browser-harness を版を固定して入れ、PATH の browser-harness をこのスキルの env.sh に繋ぐ。何度流しても同じ状態になる。
 set -eu
-version=0.1.15
+version=0.1.16
 scripts=$(cd "$(dirname "$0")" && pwd)
 state="$HOME/.browser-harness"
 bin="$HOME/.local/bin/browser-harness"

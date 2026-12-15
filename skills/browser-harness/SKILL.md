@@ -10,7 +10,7 @@ description: 利用者が普段使う Brave（ログイン済みのプロファ�
 Bash の呼び出しは毎回新しい shell なので、どの呼び出しも先頭で次を流す。
 
 ```sh
-source <このスキルの置き場>/scripts/env.sh   # BH_SCRIPTS と BH_HOME を置き、利用記録・感想の送信・録画を止める
+source <このスキルの置き場>/scripts/env.sh   # BH_SCRIPTS と BH_HOME を置き、利用記録・感想の送信・更新の確認・録画を止める
 export BH_OWNER=<作業の名前>                  # 自分のタブの持ち主。並ぶエージェントは別の名前にする
 ```
 

@@ -24,7 +24,7 @@ daemon が無いと、最初の呼び出しで Brave が「リモート デバ�
 
 ```sh
 (browser-harness > "$BH_TMP_DIR/wait.log" 2>&1 <<'PY'
-print(current_tab())
+print(list_tabs())   # current_tab() は自分のタブが無いと空のタブを作るので使わない
 PY
 ) &
 pid=$!
@@ -34,9 +34,9 @@ wait $pid; cat "$BH_TMP_DIR/wait.log"
 ```
 
 - `approve.applescript` が `ready` を返せば繋がる。`browser-harness mac-approve` は英語の表記しか探さず、日本語表示の Brave では押せない。
-- 確認が出る瞬間は Brave が前に出る。daemon が生きている間は出ない。
+- 確認が出る瞬間は Brave が前に出る。daemon が生きている間は出ないので、daemon は止めずに作業をまたいで使い回す。並ぶエージェントとは `BH_OWNER` でタブが分かれる。
 - `accessibility-required` は、このシェルを起動したアプリ（Monica など）にアクセシビリティの権限が無いということ。利用者に、システム設定のプライバシーとセキュリティにあるアクセシビリティで許可するよう頼む。
-- 完了: 裏の呼び出しが終わり、`current_tab()` が出る。
+- 完了: 裏の呼び出しが終わり、`list_tabs()` が出る。
 
 ## 2. タブを開く
 
@@ -71,11 +71,12 @@ browser-harness <<'PY'
 close_tab("<open_in_profile が返した id>")
 release_tabs()
 PY
-browser-harness --reload   # daemon を止める。次の呼び出しで確認がまた出る
 ```
 
 - 閉じるのは、自分が受け取った id のタブだけにする。`open_in_profile` のタブは仕組みの上では「借りた」扱いなので、`release_tabs` では閉じられず、持ち主に返されるだけになる。
-- 完了: `pgrep -fl browser_harness` が空で、`sh "$BH_SCRIPTS/snapshot.sh"` の窓ごとのタブの数と選択中のタブが、作業の前と同じ。
+- daemon は止めない。`--reload` で止めると、次の呼び出しで確認がまた出て Brave が前に出る。止めるのは `browser-harness --doctor` が daemon の死を示したときだけにする。
+- 片付けが抜けて残ったタブは、`env.sh` の `BH_CLOSE_IDLE_TABS=1` により、30 分命令の無い持ち主の分を daemon が閉じる。
+- 完了: `list_tabs()` に `owner` が `you` のタブが無く、`sh "$BH_SCRIPTS/snapshot.sh"` の窓ごとのタブの数と選択中のタブが、作業の前と同じ。
 
 ## 運用
 

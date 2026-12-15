@@ -62,6 +62,11 @@ def _restore_active_tabs(before):
              'end repeat\nend tell')
 
 
+def _emulate_focus():
+    """裏のタブは描画が止まり、SPA の画面が古いまま残るので、操作の間だけ見えていることにする。"""
+    cdp("Emulation.setFocusEmulationEnabled", enabled=True)
+
+
 def open_in_profile(profile_dir, url, timeout=10):
     """profile_dir（例: "Profile 3"）に自分のタブを開いて current にし、利用者の選択中のタブと前面のアプリを戻す。"""
     # CDP はフォーカスの無いプロファイルにタブを作れないので、起動中の Brave に --profile-directory で開かせる
@@ -75,6 +80,7 @@ def open_in_profile(profile_dir, url, timeout=10):
             raise RuntimeError(f"no tab opened in {profile_dir}")
         time.sleep(0.2)
     switch_tab(tid)
+    _emulate_focus()
     moved = {w for w, t in _active_tabs().items() if tabs.get(w) != t}
     _restore_active_tabs(tabs)
     front_after = _front_app()
@@ -85,5 +91,6 @@ def open_in_profile(profile_dir, url, timeout=10):
     return tid
 
 
-# 裏のタブは描画が止まり、SPA の画面が古いまま残るので、操作の間だけ見えていることにする
-cdp("Emulation.setFocusEmulationEnabled", enabled=True)
+# 自分のタブが無いうちに送ると daemon が使われない about:blank のタブを作るので、そのときは open_in_profile で送る
+if any(t["owner"] == "you" for t in list_tabs()):
+    _emulate_focus()

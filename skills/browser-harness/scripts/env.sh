@@ -7,6 +7,7 @@ export BH_PRESET_INSPECT_TOGGLE=0
 export BH_RECORD=0
 export PATH="$_bh_state/.venv/bin:$PATH"
 export BROWSER_USE_OFFLINE=1
+export BH_CLOSE_IDLE_TABS=1   # daemon を使い回すので、片付けずに消えた持ち主のタブを放置で閉じさせる
 export BH_UPDATE_CHECK=0   # 更新のお知らせはエージェントに `--update -y` を促して install.sh の版の固定を外させ、確認の通信は BROWSER_USE_OFFLINE では止まらない
 export BH_RUNTIME_DIR="$BH_HOME/runtime"   # 通信口は固定する。BH_TMP_DIR だけ指定すると通信口もそちらへ動き、動いている daemon を見失う
 export BH_TMP_DIR="$(getconf DARWIN_USER_TEMP_DIR)browser-harness"   # 写しはログイン中の画面を含むので、誰でも作れる /tmp でなく利用者だけの一時ディレクトリに置き、掃除は macOS に任せる

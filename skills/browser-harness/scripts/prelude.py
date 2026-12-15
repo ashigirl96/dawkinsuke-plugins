@@ -90,9 +90,14 @@ def open_in_profile(profile_dir, url, timeout=10):
         moved = {w for w, t in _active_tabs().items() if tabs.get(w) != t}
         _restore_active_tabs(tabs)
         front_after = _front_app()
-        if app and app != "Brave Browser" and front_after != app:
-            subprocess.run(["open", "-a", app])
-    print(f"open_in_profile: tab switched in windows {sorted(moved)}, front app {app} -> {front_after}, restored")
+        if app and app != "Brave Browser":
+            # open -a は切り替えを待たずに戻り、ロックの次の持ち主が Brave を元の前面と覚えてしまうので、戻ったのを見届ける
+            deadline = time.time() + 2
+            while _front_app() != app and time.time() < deadline:
+                subprocess.run(["open", "-a", app])
+                time.sleep(0.2)
+        front_end = _front_app()
+    print(f"open_in_profile: tab switched in windows {sorted(moved)}, front app {app} -> {front_after} -> {front_end}")
     goto_url(url)
     return tid
 

@@ -20,7 +20,7 @@ Preconditions:
 
 - **全スキルを調べる.** `sh scripts/check-refs.sh > "$run/check-refs.txt"; echo $? > "$run/check-refs.exit"` を流す。`missing-skill` の行が無い。
 - **検出できることを確かめる.** `sh scripts/check-refs.test.sh` が `ok` で終わる。このテストは写しで次を見る。
-  - `implement` を除外すると `missing-skill matt/skills/setup-matt-pocock-skills/SKILL.md: implement` が出る。
+  - `grilling` に `/implement` と書き足して `implement` を除外すると `missing-skill matt/skills/grilling/SKILL.md: implement` が出る。
   - `/dawkinsuke:grill-me` と書き足すと、除外中の `grill-me` が `missing-skill matt/skills/grilling/SKILL.md: grill-me` として出る。
   - `wait-what` の本文に太字の `grill-me` とバッククォートの `ask-matt` を書き足して入れると、その 2 つが出る。
   - 改名した `pull-request` を外すと、新しい名前で呼んだ行が出る。改名前の `pr` は出ない。
@@ -39,4 +39,4 @@ rm -rf "$tmp"
 - 調べるのは、スキル台帳に載る名前だけ。2 つの upstream のスキル名（取り込み元の外のものも含む）、自作のスキル名、改名したスキルの改名前の名前、`principle-` を外した名前がこれにあたる。Claude Code の組み込みや別のプラグインのスキル名は見ない。
 - ハイフンの無い 1 語の太字（`**teach**`）は強調と区別できないので、後ろに ` skill` があるときだけ数える。そのため `(it runs **teach**)` は拾えない。バッククォートの `` `teach` `` は拾う。
 - 「use grill-me」のように記号で囲まずに書いた名前と、`"domain-modeling"` のように二重引用符で囲んだ名前は拾えない。`matt/skills/grill-with-docs/SKILL.md` は `grilling` と `domain-modeling` をこの形で呼ぶので、この 2 つが抜けても `grill-with-docs` からは出ない。
-- 依存の依存は、入れたスキルの本文を調べたときに初めて出る。`setup-matt-pocock-skills` が抜けているうちは、それが呼ぶ `implement` は出ない。
+- 依存の依存は、入れたスキルの本文を調べたときに初めて出る。`setup-matt-pocock-skills` が抜けているうちは、それが呼ぶ `setup-dawkinsuke` は出ない。

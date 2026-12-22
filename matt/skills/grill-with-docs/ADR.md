@@ -11,4 +11,4 @@ matt は grilling と domain-modeling で止め、spec と to-tickets に進む�
 
 ## 実装せず、収まる作業も spec の起票で止める
 
-matt は 1 session に収まる作業を、spec を書かずに同じ context で実装させる。収まる作業も Skill tool で `to-spec` だけを呼んで spec を起票し、収まらない作業と同じく issue を立てたところで止めるように変えた。実装は `/tackle` や `/implement` で別の session から始めるため。matt も spec を context window が終わるから書くものとし、小さい作業は `implement` が spec を直接受け取る。
+matt は 1 session に収まる作業を、spec を書かずに同じ context で実装させる。収まる作業も Skill tool で `to-spec` だけを呼んで spec を起票し、収まらない作業と同じく issue を立てたところで止めるように変えた。実装は `/implement` で別の session から始めるため。matt も spec を context window が終わるから書くものとし、小さい作業は `implement` が spec を直接受け取る。

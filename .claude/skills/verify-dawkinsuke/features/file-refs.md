@@ -18,7 +18,7 @@ Preconditions:
 - Doctor が通っている。
 
 - **全スキルを調べる.** `sh scripts/check-refs.sh > "$run/check-refs.txt"; echo $? > "$run/check-refs.exit"` を流す。`missing-file` の行が無い。
-- **検出できることを確かめる.** `sh scripts/check-refs.test.sh > "$run/check-refs.test.txt"` を流す。最後の行が `ok`。このテストは写しで `mattpocock-skills/implement` を除外し、`missing-file matt/skills/setup-matt-pocock-skills/SKILL.md: ../implement/SKILL.md` が出ることと、下の Gotchas の見ない path が出ないことを見る。
+- **検出できることを確かめる.** `sh scripts/check-refs.test.sh > "$run/check-refs.test.txt"` を流す。最後の行が `ok`。このテストは写しで `grilling` に `implement` への参照を書き足してから `mattpocock-skills/implement` を除外し、`missing-file matt/skills/grilling/SKILL.md: ../implement/SKILL.md` が出ることと、下の Gotchas の見ない path が出ないことを見る。
 - **抜けの中身を写す.** `missing-file` が出たら、`rg -n -F '<path>' <file> >> "$run/evidence.txt"` で該当行を残す。
 
 ## Gotchas

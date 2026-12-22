@@ -7,7 +7,8 @@ cp -R "$repo" "$tmp/r"
 cd "$tmp/r"
 
 fail() { echo "FAIL: $1"; exit 1; }
-setup=matt/skills/setup-matt-pocock-skills/SKILL.md
+grilling=matt/skills/grilling/SKILL.md
+printf '%s\n' 'Copy `../implement/SKILL.md`.' 'Then type /implement.' >> $grilling
 
 sh scripts/check-refs.sh > out || true
 grep -q '\.\./implement/SKILL.md' out && fail "reference through a symlinked sibling was reported"
@@ -21,10 +22,9 @@ sh scripts/sync-skills.sh > /dev/null
 status=0
 sh scripts/check-refs.sh > out || status=$?
 [ "$status" = 1 ] || fail "findings did not exit 1 (got $status)"
-grep -qx "missing-file $setup: ../implement/SKILL.md" out || fail "missing sibling file not reported"
-grep -qx "missing-skill $setup: implement" out || fail "missing skill not reported"
+grep -qx "missing-file $grilling: ../implement/SKILL.md" out || fail "missing sibling file not reported"
+grep -qx "missing-skill $grilling: implement" out || fail "missing skill not reported"
 
-grilling=matt/skills/grilling/SKILL.md
 echo 'Then type /dawkinsuke:grill-me.' >> $grilling
 sh scripts/check-refs.sh > out || true
 grep -qx "missing-skill $grilling: grill-me" out || fail "skill named with the plugin prefix not reported"

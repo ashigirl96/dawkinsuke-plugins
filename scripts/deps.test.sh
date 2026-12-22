@@ -26,6 +26,7 @@ grep -q '─ SKILL.md$' out && fail "link back to the skill's own SKILL.md liste
 sh scripts/deps.sh upstream/mattpocock-skills/skills/engineering/setup-matt-pocock-skills/ | cmp -s - out || fail "upstream directory gave a different tree from its key"
 
 fork=matt/skills/setup-matt-pocock-skills
+printf '%s\n' 'Copy `../implement/SKILL.md`.' 'Then type /implement.' >> $fork/SKILL.md
 sh scripts/deps.sh "$fork" > out
 head -1 out | grep -qxF 'setup-matt-pocock-skills  matt/skills' || fail "checkout directory not used as the root"
 grep -qxF '├─ ../implement/SKILL.md' out || fail "file added by the fork not listed"

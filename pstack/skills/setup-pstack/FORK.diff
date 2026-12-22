@@ -1,33 +1,117 @@
 diff -ruN -x ADR.md -x FORK.diff upstream/pstack-claude/plugins/pstack/skills/setup-pstack/SKILL.md pstack/skills/setup-pstack/SKILL.md
 --- upstream/pstack-claude/plugins/pstack/skills/setup-pstack/SKILL.md
 +++ pstack/skills/setup-pstack/SKILL.md
-@@ -23,13 +23,13 @@
+@@ -1,110 +1,7 @@
+ ---
+ name: setup-pstack
+-description: pstack が役割ごとに使うモデルを設定する。使えるモデルを検出し、今のランタイムの上書きシートを書く。/setup-pstack、「pstack のモデルを設定して」、pstack のモデルの選択の変更、SessionStart hook の on/off の切り替えに使う。
++description: /setup-dawkinsuke に移った。
++disable-model-invocation: true
+ ---
  
- Claude Code 以外の実行環境では、先に [Other runtimes](references/runtimes.md) を読む。そこの表に、シートの path、シートの読み込まれ方、モデルの一覧の出し方があり、自分の実行環境の節に、どの手順が変わるかが書いてある。このファイルの残りは Claude Code について説明する。
- 
--Claude Code での設定ディレクトリは、`$CLAUDE_CONFIG_DIR` が設定されていればその値、なければ `~/.claude` である。このスキルではこれを `<config>` と呼び、ユーザーシートは `<config>/pstack-models.md` である。プロジェクトシートは、リポジトリのルート（`git rev-parse --show-toplevel`。リポジトリの外では、Claude Code を起動したディレクトリ）の `.claude/pstack-models.md` で、リポジトリと一緒に commit され、そのプロジェクトではユーザーシートに取って代わる。session hook は、このシートがあれば必ず読む。モデルの行は、手順 6 が見出しの下に書く行を通じてプロジェクトシートに譲るので、手書きのプロジェクトシートにもその行が要る。Claude Code には、Cursor の `.mdc` のような自動で適用される「rules」の仕組みがないので、取り込みは明示的に行う。ユーザーが `<config>/CLAUDE.md` に次のような行を足す:
-+Claude Code での設定ディレクトリは、`$CLAUDE_CONFIG_DIR` が設定されていればその値、なければ `~/.claude` である。このスキルではこれを `<config>` と呼び、ユーザーシートは `<config>/pstack-models.md` である。プロジェクトシートは、1 つのリポジトリでユーザーシートに取って代わり、そのリポジトリの中には置かれない。置き場所は `<config>/repo-local/<host>/<owner>/<repo>.pstack-models.md` で、そのリポジトリの private な指示ファイル `<config>/repo-local/<host>/<owner>/<repo>.md` の隣である。`<host>/<owner>/<repo>` は `git remote get-url origin` から読み取る。`git@github.com:acme/app.git` と `https://github.com/acme/app` は、どちらも `github.com/acme/app` になる。`origin` の remote がないディレクトリで使えるのはユーザーシートだけなので、そう伝えてユーザーシートを提案する。モデルの行は、手順 6 が見出しの下に書く行を通じてプロジェクトシートに譲るので、手書きのプロジェクトシートにもその行が要る。Claude Code には、Cursor の `.mdc` のような自動で適用される「rules」の仕組みがないので、取り込みは明示的に行う。ユーザーが `<config>/CLAUDE.md` に次のような行を足す:
- 
- ```text
- @<config>/pstack-models.md
- ```
- 
--`<config>` は解決済みの path で書く。こうすると、このファイルがどのセッションでもコンテキストとして読み込まれる。プロジェクトシートは、リポジトリのルートの `CLAUDE.md` に書いた `@.claude/pstack-models.md` から読み込まれる。
-+`<config>` は解決済みの path で書く。こうすると、このファイルがどのセッションでもコンテキストとして読み込まれる。プロジェクトシートは、手順 7 が書く `@` の行の連鎖を通じて読み込まれる。リポジトリの `CLAUDE.local.md` が private な指示ファイルを import し、そのファイルがプロジェクトシートを import する。
- 
- ## 手順
- 
-@@ -85,7 +85,12 @@
- 
- ### 7. 組み込む
- 
--Claude Code では、`<config>/CLAUDE.md` がまだ `<config>/pstack-models.md` を取り込んでいなければ、`@~/.claude/pstack-models.md` のように、シートの解決済みの path を指す `@` の行を末尾に足し、モデルの行がどのセッションでも読み込まれるようにする。プロジェクトシートの場合は、代わりにリポジトリのルートの `CLAUDE.md` に、まだなければ `@.claude/pstack-models.md` を足し、両方のファイルを commit するようユーザーに伝える。
-+Claude Code では、`<config>/CLAUDE.md` がまだ `<config>/pstack-models.md` を取り込んでいなければ、`@~/.claude/pstack-models.md` のように、シートの解決済みの path を指す `@` の行を末尾に足し、モデルの行がどのセッションでも読み込まれるようにする。プロジェクトシートの場合は、代わりに連鎖を組み、欠けているつなぎだけを足す。`<config>` が `~/.claude` のときは、`@` の path をどれも `~` から書く。
-+
-+1. **リポジトリのルートの `CLAUDE.local.md`**（`git rev-parse --show-toplevel`）には、`@<config>/repo-local/<host>/<owner>/<repo>.md` の 1 行だけを置く。このファイルがなければその行で作り、隣の `.worktreeinclude` もなければ、`CLAUDE.local.md` の 1 行だけを書いて作る。こうすると `claude --worktree` が import を worktree に写す。`CLAUDE.local.md` にほかの内容があれば、そのまま残し、import の行だけが残るようにその内容を private な指示ファイルへ移すよう、ユーザーに伝える。
-+2. **private な指示ファイル** `<config>/repo-local/<host>/<owner>/<repo>.md` には、`@<config>/repo-local/<host>/<owner>/<repo>.pstack-models.md` の行を置く。ファイルがなければその行で作り、あってその行がなければ末尾に足す。
-+
-+どちらのつなぎも commit しないでおく。`git status --porcelain` に `CLAUDE.local.md` か `.worktreeinclude` が出たら、そのファイルが ignore されていないとユーザーに伝える。連鎖のつなぎがすべてそろったら完了。
- 
- ### 8. 確認する
- 
+-# pstack のセットアップ
+-
+-Codex では、このスキルに従う前に、[プラットフォーム対応表](../poteto-mode/references/codex-tools.md)をスキルごとの注記も含めて読む。
+-
+-GitHub Copilot では、このスキルに従う前に、[プラットフォーム対応表](../poteto-mode/references/copilot-tools.md)をスキルごとの注記も含めて読む。
+-
+-Muse では、このスキルに従う前に、[プラットフォーム対応表](../poteto-mode/references/muse-tools.md)をスキルごとの注記も含めて読む。
+-
+-Antigravity では、このスキルに従う前に、[プラットフォーム対応表](../poteto-mode/references/agy-tools.md)をスキルごとの注記も含めて読む。
+-
+-OpenCode 2 では、このスキルに従う前に、[プラットフォーム対応表](../poteto-mode/references/opencode-tools.md)をスキルごとの注記も含めて読む。
+-
+-Vibe では、このスキルに従う前に、[プラットフォーム対応表](../poteto-mode/references/vibe-tools.md)をスキルごとの注記も含めて読む。
+-
+-Freehand では、このスキルに従う前に、[プラットフォーム対応表](../poteto-mode/references/freehand-tools.md)をスキルごとの注記も含めて読む。相対リンクの先が無ければ、スキルのカタログで `poteto-mode` を探し、そのディレクトリから `references/freehand-tools.md` を開く。
+-
+-今のランタイムの、役割ごとのモデルの上書きシートを書く。pstack の各スキルは既定のモデルを本文中に書いており、上書きシートはその既定を、実際に使えるモデルに合わせる。
+-
+-Claude Code 以外のランタイムでは、先に[他のランタイム](references/runtimes.md)を読む。そこの表にシートのパス、シートの読み込まれ方、モデルの一覧の出し方があり、使っているランタイムの節にどの手順が変わるかが書いてある。このファイルの残りは Claude Code について説明する。
+-
+-Claude Code の設定ディレクトリは、`$CLAUDE_CONFIG_DIR` が設定されていればその値、なければ `~/.claude` である。このスキルではそれを `<config>` と呼び、ユーザーシートは `<config>/pstack-models.md` である。プロジェクトシートは、リポジトリのルート（`git rev-parse --show-toplevel`。リポジトリの外では Claude Code を起動したディレクトリ）の `.claude/pstack-models.md` で、リポジトリと一緒にコミットされ、そのプロジェクトではユーザーシートに取って代わる。セッションの hook は、プロジェクトシートがあれば必ずそれを読む。モデルの行がプロジェクトシートに従うのは、手順 6 がその見出しの下に書く行によるので、手書きのプロジェクトシートにもその行が要る。Claude Code には Cursor の `.mdc` のような自動適用の「rules」の仕組みがないので、取り込みは明示的に行う。ユーザーが `<config>/CLAUDE.md` に次のような行を足す。
+-
+-```text
+-@<config>/pstack-models.md
+-```
+-
+-`<config>` は解決済みのパスで書く。これで、このファイルが毎回のセッションでコンテキストとして読み込まれる。プロジェクトシートは、リポジトリのルートの `CLAUDE.md` にある `@.claude/pstack-models.md` から読み込まれる。
+-
+-## 手順
+-
+-### 1. 使えるモデルを検出する
+-
+-このセッションで `Agent` tool の `model` パラメータが受け付けるモデル名を列挙する。これが信頼できる情報源である。Claude Code では、下の[モデル](#models)に挙げたファミリー名がそれに当たり、それぞれそのファミリーの現行モデルで動く。完全なモデル ID は拒否される。既定のパネルもそこに載っている。パネルは、ファミリーをまたいだ多様性が出るように選んである。ほかに使えるようにしたい slug があれば、確認するか貼り付けるようユーザーに頼む。使えると確認していない実在の slug は決して書かない。別名の `inherit-parent` と `auto` は、検出された slug ではないが常に有効である。どちらも、その役割を親セッションのモデルで動かすという意味で、`Agent` の呼び出しでは `model` を省くことで表す。
+-
+-### 2. 今の状態を読み込む
+-
+-Claude Code と Pi では、まず、すべてのプロジェクトに効くユーザーシートと、どのマシンでもこのリポジトリに効くプロジェクトシートのどちらを設定するかを尋ねる。残りの手順では、選ばれたシートを使う。
+-
+-役割とモデルの既定の対応は、下の「上書きシートを書く」の手順に示すルールの形である。今のランタイムのシートがすでにあれば、それを読み、その値を今の選択として扱う。なければ、その既定から始める。`how critics`、`architect runners`、`reflect tooling`、`why investigators` のように、その形にない役割の行は、廃止された役割のものである。その行は落とす。古いシートには、`claude-` で始まる完全なモデル ID が書かれていることがあり、`Agent` tool はそれを拒否する。それぞれを、`claude-` の次の単語であるファミリー名に置き換える。
+-
+-### 3. 対応づけて確認する
+-
+-すべての役割を今のモデルと一緒に見せ、検出した集合にない実在の slug には、選び直しが必要だと印を付ける。手順 2 で落とした行と書き換えた行も、それぞれ挙げる。このまま受け入れるか、特定の役割を変えるかを尋ね、選択肢として検出したモデルと `inherit-parent`、`auto` を出す。自由記述より `AskUserQuestion` を優先する。パネルの役割（arena runners、interrogate reviewers）では値がリストになり、別名の項目も含めて 1 項目につき 1 つの subagent が動くので、リストの長さが数を決める。`arena cross-judge pool` もリストだが、Arena が動かす審判は 1 つである。親と違うファミリーの値だけをリストの順に試すので、好みの順に並べる。`inherit-parent` や `auto` の値が審判になることはない。`swarm workers` は、競争や比較で腕ごとに別のモデルを割り当てない限り、すべてのワーカーの既定のモデルになる。
+-
+-次に、既定の推論の強さ、つまり `default effort` の行を尋ねる。値は、親セッションの強さを保つ `session` か、[モデル](#models)にあるレベルのどれかである。そこに載っている既定から始める。接尾辞のない役割の値は、すべてこの強さで動く。続けて、別のレベルで動かしたい役割があるかを尋ねる。役割の値は、`<slug> @xhigh` のように slug のあとにレベルを付けられる。パネルの項目は、`<slug> @xhigh, <slug> @max` のようにそれぞれ自分のレベルを取る。各レベルは起動時の effort として渡されるので、セッションを変えなくてもその選択が効く。既定の強さでよければ接尾辞を付けない。
+-
+-### 4. セッションの hook でタスクを振り分けるかを選ぶ
+-
+-Claude Code では、プラグインの `SessionStart` hook が、起動、再開、クリア、圧縮のときに poteto-mode の指示を差し込む。この hook を残すかを尋ねる。既定は on である。答えは、今のランタイムのシートの `session hook` の行に `on` か `off` で書く。シートがないか、この行がなければ、hook は差し込む。pstack の振り分けの hook がない他のランタイムでは、この行は何もしない。Claude Code では、また Codex、GitHub Copilot、Muse、Antigravity、Vibe でランタイムがこの変数を hook に渡すときは、環境に `PSTACK_SESSION_HOOK=off` があれば、シートの内容にかかわらず hook は off のままになる。Claude Code のクラウドセッション（`CLAUDE_CODE_REMOTE=true`）は空のホームで始まるので、そこで書いたユーザーシートは次のセッションに届かない。そこで hook を off に保つには、クラウド環境の設定で `PSTACK_SESSION_HOOK=off` を設定するか、プロジェクトシートをコミットするようユーザーに伝える。
+-
+-### 5. 検証する
+-
+-書き込む実在の slug は、すべて検出した集合に入っていなければならない。`inherit-parent` と `auto` は常に通る。slug は `@<level>` の接尾辞を除いて検証し、レベルは[モデル](#models)にある推論の強さのレベルと照らして検証する。`default effort` の値は、そのレベルのどれかか `session` である。選ばれた実在の slug やレベルが使えなければ、止まって尋ね直す。
+-
+-### 6. 上書きシートを書く
+-
+-今のランタイムのシートを、下の形で書く。何度流しても同じ結果になるように、ファイル全体を上書きする。プロジェクトシートには見出しの下に次の行も入れ、両方のシートを読み込んだセッションがどちらが有効か分かるようにする: `This project's sheet. In this repository it replaces the user's pstack-models.md; ignore that sheet's lines.`
+-
+-```markdown
+-# pstack のモデル設定
+-
+-pstack のスキルの、役割ごとのモデルの上書き。pstack の各 SKILL.md は Models の節に既定を書いており、ここの値がその既定を上書きする。行を消すと、スキルの既定に戻る。値が `inherit-parent` か `auto` なら、その役割は親セッションのモデルで動く（`Agent` の呼び出しは `model` を省く）。パネルのリストにある別名の項目も、そのパネルの並列数に数える。モデルには `opus @xhigh` のように推論の強さを付けられる（レベル: low、medium、high、xhigh、max）。その役割の subagent はそのレベルで動き、パネルのリストでは項目ごとに決まる。`default effort` は、レベルのない値のレベルを決める。`session` は、ランタイムのプラットフォーム対応表を使い、親セッションの強さから始める。Codex では、これに実行中のターンのメタデータか、強さの明示的な選択が要る。`session hook: off` は、対応するランタイムの pstack の振り分けの hook が poteto-mode の指示を差し込むのを止める。それ以外の値か、行がないときは on のままになる。環境に `PSTACK_SESSION_HOOK=off` を設定しても hook は off のままになる。これは Claude Code と、ランタイムがこの変数を hook に渡すときの Codex、GitHub Copilot、Muse、Antigravity、Vibe で効く。MiniMax Code が hook に渡す変数は決まったものだけで、Pi、OMP、OpenCode 2 のプラグインはシートだけを読む。
+-
+-feature, refactoring: sonnet
+-bug-fix: opus
+-perf-issue: opus
+-hillclimb: opus
+-judgment and prose: opus
+-strongest judgment: fable
+-arena runners: opus, fable, sonnet, haiku
+-arena cross-judge pool: opus, fable, sonnet, haiku
+-swarm workers: opus
+-interrogate reviewers: opus, fable, sonnet, haiku
+-thermos reviewers: opus
+-no-comments reviewer: opus
+-
+-default effort: session
+-session hook: on
+-```
+-
+-### 7. 読み込まれるようにつなぐ
+-
+-Claude Code では、`<config>/CLAUDE.md` がまだ `<config>/pstack-models.md` を取り込んでいなければ、`@~/.claude/pstack-models.md` のように、シートの解決済みのパスを書いた `@` の行を末尾に足し、モデルの行が毎回のセッションで読み込まれるようにする。プロジェクトシートの場合は、代わりにリポジトリのルートの `CLAUDE.md` に、まだなければ `@.claude/pstack-models.md` を足し、両方のファイルをコミットするようユーザーに伝える。
+-
+-### 8. 結果を伝える
+-
+-上書きをどこに書いたか、そのモデルの行がどう読み込まれるか、プラグインの hook が on かどうかをユーザーに伝える。Claude Code の環境で、またはランタイムがこの変数を hook に渡すときの Codex、GitHub Copilot、Muse、Antigravity、Vibe の環境で `PSTACK_SESSION_HOOK` が `off` なら、それがシートより優先されて hook を off に保つと伝える。MiniMax Code が hook に渡す変数は決まったものだけで、Pi、OMP、OpenCode 2 のプラグインはシートだけを読むので、そこではこれを報告しない。このスキルを再び流すと、上書きシートが更新される。
+-
+-### 9. 検証スキルを提案する（任意）
+-
+-証拠を得るために本物のアプリを動かす手段（プロジェクトの `verify` か `verify-*` のスキル、または既存のハーネス）がプロジェクトにあるかを確かめる。なければ、一度だけ提案する: 「プロジェクト専用の検証スキルを作りますか？ エージェントがユーザーと同じようにアプリを動かし、変更が効いていることを証明できるようになります。/create-verification-skill で生成できます。」はいなら、[`/create-verification-skill`](../create-verification-skill/SKILL.md) を呼び出す。いいえなら、押さずに先へ進む。
+-
+-### 10. 形式検証スキルを提案する（任意）
+-
+-プロジェクトにすでに形式検証スキル（モデル検査器、証明、その他の検証器をコードに対して流すプロジェクトのスキル）があるかを確かめる。なければ、一度だけ提案する: 「形式検証スキルを作りますか？ コードの重要な性質が、テストの届く場合だけでなく、対象範囲のすべての場合で成り立つことを、エージェントが証明できるようになります。/create-formal-verification-skill で生成できます。」はいなら、[`/create-formal-verification-skill`](../create-formal-verification-skill/SKILL.md) を呼び出す。いいえなら、押さずに先へ進む。
+-
+-## モデル
+-
+-`plugins/pstack/models.json` から刻印されたもの（そちらを編集し、`tools/generate.mjs` を流し直す）。
+-
+-- 使える Claude のモデル: `opus`、`fable`、`sonnet`、`haiku`
+-- 既定のパネル: `opus`、`fable`、`sonnet`、`haiku`
+-- 推論の強さのレベル: `low`、`medium`、`high`、`xhigh`、`max`
+-- 既定の推論の強さ: `session`
+-- 単独の役割の既定: `opus`
++Skill tool で `setup-dawkinsuke` を呼び、それに従う。以前このスキルが書いていた役割ごとのモデルのシートは、それが書く。

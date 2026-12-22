@@ -1,43 +1,126 @@
 diff -ruN -x ADR.md -x FORK.diff upstream/mattpocock-skills/skills/engineering/setup-matt-pocock-skills/SKILL.md matt/skills/setup-matt-pocock-skills/SKILL.md
 --- upstream/mattpocock-skills/skills/engineering/setup-matt-pocock-skills/SKILL.md
 +++ matt/skills/setup-matt-pocock-skills/SKILL.md
-@@ -11,9 +11,12 @@
- - **Issue トラッカー**: issue の置き場所（既定は GitHub。ローカルの markdown もそのまま使える）
- - **トリアージのラベル**: 5 つの標準のトリアージの役割に使う文字列
- - **ドメインの文書**: `GLOSSARY.md` と ADR の置き場所と、それらを読む側の決まり
-+- **tackle スキル**: repo が持つ `implement` の写し。org ごとに違うワークフローの手順に使う（例: `code-review` を流す代わりに、PR への Codex のレビューに答える）
+@@ -1,120 +1,7 @@
+ ---
+ name: setup-matt-pocock-skills
+-description: "この repo を engineering スキル向けに設定する。issue tracker、triage ラベルの語彙、ドメイン文書の配置を整える。他の engineering スキルを初めて使う前に 1 度だけ実行する。"
++description: "/setup-dawkinsuke に移動した。"
+ disable-model-invocation: true
+ ---
  
- これはプロンプトで動くスキルで、決まった手順をなぞる script ではない。調べて、見つけたものを示し、ユーザーに確かめてから書く。
- 
-+このスキルが repo に書くものは、すべて日本語で書く。`## Agent skills` ブロックの本文、`docs/agents/*.md` の各ファイル、tackle スキルの `description` と本文が対象になる。雛形は下書きも含め、埋めながら訳す。`## Agent skills` の見出し、スキル名、コマンド、コード、path、ラベルの文字列は書かれたまま残す。再実行や他のスキルがその文字列で探すため。
-+
- ## 手順
- 
- ### 1. 調べる
-@@ -26,6 +29,7 @@
- - `docs/adr/` と、あれば `src/*/docs/adr/` のディレクトリ
- - `docs/agents/`: このスキルの前回の出力がもうあるか
- - `.scratch/`: ローカルの markdown で issue を管理する慣習がもう使われている印
-+- `.claude/skills/tackle/SKILL.md`: repo がもう `tackle` スキルを持っているか
- - `triage` スキルは入っているか（このスキルと並ぶ `triage` スキルのフォルダか、使えるスキルの中の `triage`）。これで Section B を流すかどうかが決まる。
- - monorepo の兆し: `pnpm-workspace.yaml`、`package.json` の `workspaces` フィールド、または独自の `src/` を持つ `packages/*` が埋まっていること。これらは本当に大きな複数パッケージの repo にしかない。無ければ単一の文脈で、ほぼすべての repo がこちらにあたる。
- 
-@@ -115,6 +119,17 @@
- 
- 「その他」の issue トラッカーでは、ユーザーの説明をもとに `docs/agents/issue-tracker.md` を一から書く。
- 
-+次に tackle スキルを作る。このスキルと並ぶ `implement` スキルのフォルダから `SKILL.md`（`../implement/SKILL.md`）を `.claude/skills/tackle/SKILL.md` に写し、写しを編集する。
-+
-+- frontmatter を `name: tackle` に変える。
-+- 本文の冒頭に、次の段落をそのまま置く。
-+
-+  ```markdown
-+  作業は `issue-<番号>` の branch で行う。今の branch の名前が違えば、`git fetch origin main` してから `git switch --no-track -c issue-<番号> origin/main` で切る。
-+  ```
-+
-+`.claude/skills/tackle/SKILL.md` がもうあるときは、repo 独自の編集が入っているので、そのまま残す。
-+
- ### 5. 完了
- 
--セットアップが済んだことと、どのエンジニアリングのスキルがこれからこれらのファイルを読むかをユーザーに伝える。あとで `docs/agents/*.md` を直接編集できることも伝える。このスキルを流し直すのは、issue トラッカーを切り替えたいときか、一からやり直したいときだけでよい。
-+セットアップが済んだことと、どのエンジニアリングのスキルがこれからこれらのファイルを読むかをユーザーに伝える。あとで `docs/agents/*.md` と `.claude/skills/tackle/SKILL.md` を直接編集できることも伝える。このスキルを流し直すのは、issue トラッカーを切り替えたいときか、一からやり直したいときだけでよい。
+-# Matt Pocock のスキルのセットアップ
+-
+-engineering スキルが前提とする、repo ごとの設定のひな形を作る。
+-
+-- **Issue tracker**: issue の置き場所（既定は GitHub。ローカルの markdown にも最初から対応している）
+-- **Triage ラベル**: 5 つの正規の triage の役割に使う文字列
+-- **ドメイン文書**: `GLOSSARY.md` と ADR の置き場所と、それらを読む側の規則
+-
+-これはプロンプトで進めるスキルであり、決定的なスクリプトではない。調べ、見つけたことを示し、ユーザーに確認してから書く。
+-
+-## 手順
+-
+-### 1. 調べる
+-
+-今の repo を見て、出発点の状態を理解する。あるものはすべて読み、思い込みで進めない。
+-
+-- `git remote -v` と `.git/config`: GitHub の repo か。どの repo か。
+-- repo のルートの `AGENTS.md` と `CLAUDE.md`: どちらかがあるか。どちらかにすでに `## Agent skills` の節があるか。
+-- repo のルートの `GLOSSARY.md` と `GLOSSARY-MAP.md`、および旧来の `CONTEXT.md` / `CONTEXT-MAP.md`。旧来のファイルがあれば、対応する `GLOSSARY` の名前へ `git mv` し、`docs/agents/domain.md` の中のその名前を書き換えることを提案する。
+-- `docs/adr/` と、`src/*/docs/adr/` にあたるディレクトリ
+-- `docs/agents/`: このスキルの以前の出力がすでにあるか。
+-- `.scratch/`: ローカル markdown の issue tracker の慣習がすでに使われているしるし
+-- `triage` スキルは入っているか。（このスキルと並ぶ `triage` スキルのフォルダ、または使えるスキルの中の `triage`。）これで、セクション B をそもそも実行するかが決まる。
+-- monorepo の兆候: `pnpm-workspace.yaml`、`package.json` の `workspaces` フィールド、または独自の `src/` を持つ中身の入った `packages/*`。これらがあるのは本当に大きな複数パッケージの repo だけで、なければ single-context を意味し、ほぼすべての repo がそれにあたる。
+-
+-### 2. 見つけたことを示して尋ねる
+-
+-あるものと足りないものを要約する。それからセクションを順に進める。1 つのセクションで 1 つの答えをもらい、次へ進む。
+-
+-ユーザーが一言で受け入れられるよう、各セクションは推奨の答えから始める。1 行の説明は、選択が本当に分かれるときだけ添える。調べた時点ですでに決まっているセクションは丸ごと飛ばす（`triage` が入っていないときのセクション B、monorepo がないときのセクション C）。
+-
+-**セクション A: Issue tracker。**
+-
+-> 説明: 「issue tracker」は、この repo の issue の置き場所である。`to-tickets`、`triage`、`to-spec` などのスキルは、そこから読み、そこへ書く。`gh issue create` を呼ぶのか、`.scratch/` の下に markdown ファイルを書くのか、あなたが説明する別のワークフローに従うのかを、スキルが知る必要がある。この repo の作業を実際に管理している場所を選ぶ。
+-
+-既定の姿勢: これらのスキルは GitHub 向けに設計された。`git remote` が GitHub を指していれば、GitHub を提案する。`git remote` が GitLab（`gitlab.com` または自前のホスト）を指していれば、GitLab を提案する。それ以外の場合（またはユーザーが望む場合）は、次を提示する。
+-
+-- **GitHub**: issue は repo の GitHub Issues に置く（`gh` CLI を使う）
+-- **GitLab**: issue は repo の GitLab Issues に置く（[`glab`](https://gitlab.com/gitlab-org/cli) CLI を使う）
+-- **ローカル markdown**: issue はこの repo の `.scratch/<feature>/` の下にファイルとして置く（個人のプロジェクトや、remote のない repo に向く）
+-- **その他**（Jira、Linear など）: ワークフローを 1 段落で説明するようユーザーに頼む。スキルはそれを自由な形の文章として記録する
+-
+-選択を `docs/agents/issue-tracker.md` に記録する。GitHub と GitLab のテンプレートには「依頼の窓口としての PR」のフラグがあり、既定は **off** である。off のままにし、話題にしない。外部の PR を triage の待ち行列に入れたいユーザーは、あとでファイルのフラグを切り替えられる。
+-
+-GitHub か GitLab の tracker には、到達できる repo が必要である。ユーザーがどちらかを選び、そのホストを指す `git remote` がなければ、先へ進む前に repo の URL をユーザーから聞いてつなぐ（必要なら `git init`、続けて `git remote add origin <url>`）。このディレクトリの中から `gh repo view` / `glab repo view` がプロジェクトを表示したら完了。表示できなければ、止まって何が足りないかをユーザーに伝える。
+-
+-**セクション B: Triage ラベルの語彙。** `triage` スキルが入っていなければ（調べた時点で分かっている）、このセクションを丸ごと飛ばす。入っていないスキルにラベルは要らないためである。
+-
+-入っていれば、質問をちょうど 1 つだけする。
+-
+-> 既定の triage ラベルのままにしますか？（推奨: **yes**）
+-
+-既定は 5 つの正規の役割で、各ラベルの文字列は役割の名前と同じである: `needs-triage`、`needs-info`、`ready-for-agent`、`ready-for-human`、`wontfix`。**yes** なら、そのまま書く。ユーザーが no と言ったときだけ（たいていは tracker がすでに別の名前を使っているため。例: `needs-triage` にあたる `bug:triage`）、`triage` が重複を作らず既存のラベルを付けるよう、上書きする名前を集める。
+-
+-**セクション C: ドメイン文書。** 既定は **single-context**（repo のルートに 1 つの `GLOSSARY.md` と `docs/adr/`）とする。これはほぼすべての repo に合うので、尋ねずに書く。
+-
+-**multi-context**（文脈ごとの `GLOSSARY.md` を指す、ルートの `GLOSSARY-MAP.md`）は、調べて monorepo の兆候が見つかったときだけ提示する。そのうえで、どちらの配置を望むかを確認する。
+-
+-### 3. 確認して直す
+-
+-次の下書きをユーザーに見せる。
+-
+-- `CLAUDE.md` / `AGENTS.md` のうち編集するほうに足す `## Agent skills` ブロック（選び方の規則は手順 4 を参照）
+-- `docs/agents/issue-tracker.md`、`docs/agents/domain.md`、`docs/agents/triage-labels.md` の内容（最後のものは `triage` が入っているときだけ）
+-
+-書く前に、ユーザーに直してもらう。
+-
+-### 4. 書く
+-
+-**編集するファイルを選ぶ:**
+-
+-- `CLAUDE.md` があれば、それを編集する。
+-- なければ、`AGENTS.md` があるときはそれを編集する。
+-- どちらもなければ、どちらを作るかをユーザーに尋ねる。代わりに選ばない。
+-
+-`CLAUDE.md` がすでにあるときに `AGENTS.md` を作らない（逆も同じ）。必ず、すでにあるほうを編集する。
+-
+-選んだファイルに `## Agent skills` ブロックがすでにあれば、重複を足さず、その中身をその場で更新する。周りの節へのユーザーの編集を上書きしない。
+-
+-ブロック:
+-
+-```markdown
+-## Agent skills
+-
+-### Issue tracker
+-
+-[issue をどこで管理しているかの 1 行の要約]. See `docs/agents/issue-tracker.md`.
+-
+-### Triage labels
+-
+-[ラベルの語彙の 1 行の要約]. See `docs/agents/triage-labels.md`.
+-
+-### Domain docs
+-
+-[配置の 1 行の要約: "single-context" または "multi-context"]. See `docs/agents/domain.md`.
+-```
+-
+-`### Triage labels` の小ブロックを入れ、`docs/agents/triage-labels.md` を書くのは、`triage` が入っていてセクション B を実行したときだけにする。そうでなければ、両方とも省く。
+-
+-GitHub か GitLab でセクション B を実行したときは、設定したラベルのうち tracker にないものをそれぞれ作る（`gh label create` / `glab label create`）。
+-
+-続いて、このスキルのフォルダにあるひな形のテンプレートを出発点にして、文書ファイルを書く。
+-
+-- [issue-tracker-github.md](./issue-tracker-github.md): GitHub の issue tracker
+-- [issue-tracker-gitlab.md](./issue-tracker-gitlab.md): GitLab の issue tracker
+-- [issue-tracker-local.md](./issue-tracker-local.md): ローカル markdown の issue tracker
+-- [triage-labels.md](./triage-labels.md): ラベルの対応表（`triage` が入っているときだけ）
+-- [domain.md](./domain.md): ドメイン文書を読む側の規則と配置
+-
+-「その他」の issue tracker では、ユーザーの説明を使って `docs/agents/issue-tracker.md` を一から書く。
+-
+-### 5. 完了
+-
+-セットアップが完了したことと、これからどの engineering スキルがこれらのファイルを読むかをユーザーに伝える。あとで `docs/agents/*.md` を直接編集できることにも触れる。このスキルの再実行が必要なのは、issue tracker を切り替えたいときか、一からやり直したいときだけである。
++Skill tool で `setup-dawkinsuke` を呼び、それに従う。このスキルが以前書いていた issue tracker、triage ラベル、ドメイン文書の設定は、そちらが書く。

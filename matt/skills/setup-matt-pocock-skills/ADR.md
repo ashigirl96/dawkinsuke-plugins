@@ -5,14 +5,6 @@ own: []
 
 # setup-matt-pocock-skills の fork
 
-## implement を写した tackle スキルを repo に置く
+## 設定を setup-dawkinsuke に任せる
 
-matt は issue tracker・triage label・domain doc の設定だけを repo に書く。setup のときに `implement` の `SKILL.md` を repo の `.claude/skills/tackle/SKILL.md` へ写し、すでにあれば手を付けないように変えた。実装の進め方は org ごとに変わり（`code-review` の代わりに PR に付いた Codex の review に応える、など）、プラグイン側では管理できないため。
-
-## tackle の冒頭で issue の branch を切らせる
-
-matt の `implement` は今の branch にそのまま commit させる。tackle を写すときに本文の冒頭へ、`issue-<番号>` の branch でなければ `origin/main` から `--no-track` で切る段落を足すように変えた。issue ごとに PR を分け、最新の main から作業を始めるため。
-
-## repo に書くものを日本語にする
-
-matt は英語の雛形と `implement` をそのまま repo に書く。`## Agent skills` の節の中身、`docs/agents/*.md`、tackle の description と本文を、日本語に訳して書くように変えた。どれも repo ごとに手で直すファイルなので、読み書きしやすい言葉にしておくため。
+matt は issue tracker・triage label・domain doc の設定を利用者に聞き、repo の `docs/agents/*.md` と `CLAUDE.md` の `## Agent skills` の節に書く。`SKILL.md` の本文を、自作の `setup-dawkinsuke` を呼ぶだけに変えた。pstack の設定と一緒に 1 回で聞き、repo で管理する `CLAUDE.md` を書き換えずに済ませるため。スキルを除外しないのは、`triage` や `to-spec` などが本文で `/setup-matt-pocock-skills` を案内しているため。雛形の `*.md` は使わないが、消すと違いが増えるだけなので upstream のまま置く。

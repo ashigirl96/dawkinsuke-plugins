@@ -40,14 +40,14 @@ checkout に置くのは、commit しない `CLAUDE.local.md` と `.worktreeincl
 
 ## 3. 設定フォルダーに書く
 
-古い配置のファイルは、中身を保って設定フォルダーへ移す。すでに設定フォルダーにあるファイルは、聞いて決まった所だけを直す。無いファイルは、次の雛形から作る。
+古い配置のファイルは、中身を保って設定フォルダーへ移す。すでに設定フォルダーにあるファイルは、聞いて決まった所だけを直す。無いファイルは、次の雛形から作る。repo に commit 済みの設定を使い続ける他人の repo では、`pstack-models.md` だけを作る。
 
 - `issue-tracker.md`: [issue-tracker-github.md](issue-tracker-github.md)。ほかの tracker なら、同じ見出しで利用者の手順を書く。
 - `triage-labels.md`: [triage-labels.md](triage-labels.md)。issue tracker が GitHub なら、表のラベルのうち無いものを `gh label create` で作る。ほかの tracker なら、利用者の手順にあるやり方で作る。
 - `domain.md`: [domain.md](domain.md)。
 - `pstack-models.md`: [pstack-models.md](pstack-models.md)。書く model はどれも、手順 1 で選べると確かめたものにする。
 
-`CLAUDE.md` は、`<repo>.md` の private な指示に次を足した形にする。モデル表の古い `@` の行は `@pstack-models.md` に置き換える。`<設定フォルダー>` は `~` から始まる path で書く。
+`CLAUDE.md` は、`<repo>.md` の private な指示に次を足した形にする。モデル表の古い `@` の行は `@pstack-models.md` に置き換える。`<設定フォルダー>` は `~` から始まる path で書く。repo に commit 済みの設定を使い続ける他人の repo では、`## Agent skills` の節は repo の側にあるので、足すのは `@pstack-models.md` の行だけにする。
 
 ```markdown
 ## Agent skills
@@ -85,7 +85,7 @@ checkout に置くのは、commit しない `CLAUDE.local.md` と `.worktreeincl
 
 ## 6. 読み込まれることを確かめる
 
-repo のルートで次を流し、答えに issue tracker の文書の path と `default effort` の値が出ることを見る。
+repo のルートで次を流し、答えに issue tracker の文書の path（設定フォルダーか、使い続ける `docs/agents/`）と `default effort` の値が出ることを見る。
 
 ```sh
 claude -p 'ファイルを開かず、読み込み済みの指示だけから答えて。issue tracker の文書の path と、pstack の default effort の値は?' < /dev/null

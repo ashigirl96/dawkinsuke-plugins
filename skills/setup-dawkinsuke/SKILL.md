@@ -43,7 +43,7 @@ checkout に置くのは、commit しない `CLAUDE.local.md` と `.worktreeincl
 古い配置のファイルは、中身を保って設定フォルダーへ移す。すでに設定フォルダーにあるファイルは、聞いて決まった所だけを直す。無いファイルは、次の雛形から作る。
 
 - `issue-tracker.md`: [issue-tracker-github.md](issue-tracker-github.md)。ほかの tracker なら、同じ見出しで利用者の手順を書く。
-- `triage-labels.md`: [triage-labels.md](triage-labels.md)。表のラベルのうち tracker に無いものは `gh label create` で作る。
+- `triage-labels.md`: [triage-labels.md](triage-labels.md)。issue tracker が GitHub なら、表のラベルのうち無いものを `gh label create` で作る。ほかの tracker なら、利用者の手順にあるやり方で作る。
 - `domain.md`: [domain.md](domain.md)。
 - `pstack-models.md`: [pstack-models.md](pstack-models.md)。書く model はどれも、手順 1 で選べると確かめたものにする。
 

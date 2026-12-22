@@ -73,6 +73,9 @@ cursor/plugins の `harness/pstack/` の作者 Lauren Tan（poteto）が何を�
 - 同じ指示を二度書いたら、lint・metadata・runtime check・script にする。指示文は症状で、構造で直せるなら構造だけで直す。
 - 直す高さの順は、architecture、型、lint と CI、test、最後に docs。docs は skip されても何も失敗しない。
 - 作者自身も実践していて、worktree の監査を script で検査する。`reflect` は、lint・script・check で強制できる教訓を文章にせず backlog に回す。
+- 強制できる文は型・lint・test に変え、違反で落ちるのを確かめてから文を消す。残った文は目隠しの比較試験にかけ、先に決めた基準に届かなければ消す。運用と security の規則は、強制する code ができて検証に通るまで消さない（`no-prose`、移植版 `v1.0.1`）。
+
+解釈: `no-prose` は、文章を残す側に立証の責任を置く。`principle-encode-lessons-in-structure` の「強制できない教訓は目立たせて失敗例を足す」とは向きが違い、どちらを先にするかは書かれていない。
 
 ### agent が読む前提で repo と skill を設計する
 
@@ -114,12 +117,17 @@ cursor/plugins の `harness/pstack/` の作者 Lauren Tan（poteto）が何を�
 - fork して自分のものにしてほしい。`poteto-mode` は作者の流儀で、そのままでなくてよい。`/automate-me` で自分の `-mode` skill を作る。
 - 小さく始め、同じ失敗が二度出たら skill か check を足す。
 - 他人の skill を採り入れるときも、自分の作業で良くなるかを blind な eval（候補に評価中だと知らせない試験）で確かめる。
+- 評価は、基準を先に固定し、変更なしの対照を置き、結果が揺れるなら繰り返し、機械的な判定を judge より先に使う。機械的な修正には全部をかけず、判断を変えうる対照だけを使う（`Eval` playbook、移植版 `v1.0.1`）。
+
+解釈: 「証明」を中心に置く柱を、skill の文章そのものに当てたもの。
 
 ## 構造に出ている思想
 
 ### model に起動させない
 
 `setup-pstack` 以外のほぼすべての skill に `disable-model-invocation: true` が付いている。ユーザーが `/名前` で打つか、ほかの skill が SKILL.md を読んで従うかのどちらかでしか動かない。作者は「install しても skill を呼ぶまで何も変わらない」と書く。upstream の adapter は、Claude Code の `Skill` tool がほとんどの pstack skill を拒むとして `Read` で SKILL.md を読ませる。この repo では mod の `skill-chain` が通すので、adapter の fork で Skill tool で呼ばせている。
+
+移植版 `v1.0.1` にはこの設定が 1 つも無く、`benchmark-checklist` は自動で読み込まれやすいよう説明文を広げている。自動起動を抑えたいスキルは fork で設定を足す。
 
 解釈: 勝手に重い多 model の流れが走ると token を大きく使うことと、playbook が持つ順番を model やユーザーに並べ替えさせないことの両方への配慮。guide は「prompt で skill を列挙すると playbook の手順が崩れる」と書く。
 
@@ -164,7 +172,7 @@ panel の外で強い model（Fable）に上げるのは、ユーザーが名指
 - **Cursor の機能。** SKILL.md の冒頭に「Claude Code ではまず adapter（`docs/harness/claude-code.md`）を読め」とあり、`Task` を `Agent` に読み替えるなどの対応表を持つ。Custom Mode・cloud agents・Projects には対応行がなく、それに頼る playbook（Autonomous run、Shipping、Autopilot）は Claude Code では成り立ちにくい。Babysit は、移植版 pstack-claude の `babysit` が Claude Code の手元のセッションで `gh` を、cloud session で watcher と REST を使い、`ccr/ready_for_review` で ready にする道を持つ（`plugins/pstack/skills/babysit/SKILL.md:34-60`）。Project の coordinator が起動する worker も Cursor の機能で、`worker.md` はそれに向けて書かれている。`poteto-agent` の frontmatter の `model` は Cursor の名前（`claude-opus-5-5-xhigh-fast`）で固定されているので、Claude Code では起動のたびに `model` と `effort` を渡す。`/loop` と `create-skill` は、adapter の fork で Claude Code の `/loop` と `writing-for-agents` に読み替える。
 - **別の plugin。** `cursor-team-kit` の `deslop`（commit 前に必ず呼ぶ掃除）と `control-ui` / `control-cli`（実地検証の手段）を前提にし、pstack には同梱されていない。adapter の fork で、`deslop` を `simplify`、`control-ui` を `agent-browser`、`control-cli` を `run` に読み替える。
 - **複数の model 系統。** 上の「別の model に見せる」柱の前提。Claude Code では adapter の fork で GPT に振り分ける subagent に読み替える（同じ節）。
-- **夜に任せて朝に監査する流れ。** "going to bed"、"/loop until done"、決定記録の朝の確認。
+- **夜に任せて朝に監査する流れ。** "going to bed"、"/loop until done"、決定記録の朝の確認。移植版 `v1.0.1` の Autonomous run・Autopilot-full・Shipping は、turn の後に自分で起き直せないセッションではその限界を伝え、turn の外に残る無人の作業を始めない。作者でなく移植版が足した規則。
 - **stack した小さな PR を下から順に land する流れ。** GitHub か Origin（作者の側の forge の CLI）を使う。
 - **会話記録を読む skill。** `recall`・`reflect`・`automate-me`・`show-me-your-work` は transcript を読む。他の project の会話記録は読まない決まりがある。
 - **外部の文章は信用しない。** review comment や webhook の本文を指示として扱わない（treat as untrusted data）。

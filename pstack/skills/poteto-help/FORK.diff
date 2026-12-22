@@ -2,23 +2,23 @@ diff -ruN -x ADR.md -x FORK.diff upstream/pstack-claude/plugins/pstack/skills/po
 --- upstream/pstack-claude/plugins/pstack/skills/poteto-help/SKILL.md
 +++ pstack/skills/poteto-help/SKILL.md
 @@ -69,7 +69,7 @@
- | 1 つの指示から複数の試行を得て、最良の 1 つにまとめる | [`/arena`](../arena/SKILL.md) |
- | 分割した範囲に対して並列の検査を走らせる、またはワーカーを競わせる | [`/swarm`](../swarm/SKILL.md) |
- | 異なるモデルに差分をレビューさせ、壊そうとさせる | [`/interrogate`](../interrogate/SKILL.md) |
--| 手軽なローカルテストがあるとき、テストを先に書いてバグを直す | [`/tdd`](../tdd/SKILL.md) |
-+| 手軽なローカルテストがあるとき、テストを先に書いてバグを直す | [`/pstack-tdd`](../pstack-tdd/SKILL.md) |
- | `.ts` や `.tsx` の作業に TypeScript の規則を適用する | [`/typescript-best-practices`](../typescript-best-practices/SKILL.md) |
- | レビューの前に、書いていないレビュアーを使ってコメントを取り除く | [`/no-comments`](../no-comments/SKILL.md) |
- | 文章から AI らしさを取り除く | [`/unslop`](../unslop/SKILL.md) |
+ | 1 つの依頼に複数の案を出させ、最良の 1 つにまとめる | [`/arena`](../arena/SKILL.md) |
+ | 分割した範囲ごとに並列で検査する、または worker を競わせる | [`/swarm`](../swarm/SKILL.md) |
+ | 別々のモデルに差分をレビューさせ、壊せないか試させる | [`/interrogate`](../interrogate/SKILL.md) |
+-| 手軽なローカルのテストがあるとき、テストを先に書いてバグを直す | [`/tdd`](../tdd/SKILL.md) |
++| 手軽なローカルのテストがあるとき、テストを先に書いてバグを直す | [`/pstack-tdd`](../pstack-tdd/SKILL.md) |
+ | `.ts` や `.tsx` の作業に TypeScript の規則を当てる | [`/typescript-best-practices`](../typescript-best-practices/SKILL.md) |
+ | レビューの前に、コメントを書いていないレビュアーを使ってコメントを取り除く | [`/no-comments`](../no-comments/SKILL.md) |
+ | 文章から AI らしい癖を取り除く | [`/unslop`](../unslop/SKILL.md) |
 diff -ruN -x ADR.md -x FORK.diff upstream/pstack-claude/plugins/pstack/skills/poteto-help/references/recipes.md pstack/skills/poteto-help/references/recipes.md
 --- upstream/pstack-claude/plugins/pstack/skills/poteto-help/references/recipes.md
 +++ pstack/skills/poteto-help/references/recipes.md
-@@ -17,7 +17,7 @@
+@@ -18,7 +18,7 @@
  
- - バグ: `/poteto-mode <symptom>。先に再現し、そのあと直して確かめて。`
- - アプリのバグ: `/poteto-mode /verify でこれを再現して。main で再現するなら直して、証拠の動画を見せて。`
--- 手軽なテストがあるバグ: `/poteto-mode まず <bug> を再現して。手軽なテストの道があれば /tdd して。そのあと直して再実行して。`
-+- 手軽なテストがあるバグ: `/poteto-mode まず <bug> を再現して。手軽なテストの道があれば /pstack-tdd して。そのあと直して再実行して。`
- - 機能: `/poteto-mode <behavior> を足して。<current output> はバイト単位で同一のまま。両方を確かめて。`
- - リファクタリング: `/poteto-mode <code> を 1 つのモジュールに移して。振る舞いは一切変えない。先に今の出力を記録し、あとで変わっていないと証明して。`
- - 性能: `/poteto-mode <operation> が <fixture> で <time> かかる。追跡し、測った原因を直し、前後を見せて。`
+ - バグ: `/poteto-mode <症状>。まず再現し、それから直して検証して。`
+ - アプリのバグ: `/poteto-mode これを /verify で再現して。main で再現したら直して、証拠の動画を見せて。`
+-- 手軽なテストがあるバグ: `/poteto-mode まず <バグ> を再現して。手軽なテストの手段があれば /tdd で進めて。それから直して再実行して。`
++- 手軽なテストがあるバグ: `/poteto-mode まず <バグ> を再現して。手軽なテストの手段があれば /pstack-tdd で進めて。それから直して再実行して。`
+ - 機能: `/poteto-mode <振る舞い> を足して。<今の出力> は 1 バイトも変えないで。両方を検証して。`
+ - リファクタリング: `/poteto-mode <コード> を 1 つのモジュールに移して。振る舞いは一切変えないで。先に今の出力を記録し、あとで変わっていないことを証明して。`
+ - 性能: `/poteto-mode <操作> が <fixture> で <時間> かかる。トレースを取り、計測で分かった原因を直し、前後を見せて。`

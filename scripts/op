@@ -1,0 +1,9 @@
+#!/bin/sh
+# ~/.local/bin/op から symlink し、Claude Code の中の op を、利用者本人ではなく Service Account の身分で動かす。
+if [ -n "${CLAUDECODE:-}" ] && [ -z "${OP_SERVICE_ACCOUNT_TOKEN:-}" ]; then
+	# トークンが空のまま進むと利用者本人の身分に落ちるので、読めなければ止める。
+	OP_SERVICE_ACCOUNT_TOKEN=$(security find-generic-password -s op-agent-token -w) && [ -n "$OP_SERVICE_ACCOUNT_TOKEN" ] ||
+		{ echo "op: Keychain の op-agent-token を読めない" >&2; exit 1; }
+	export OP_SERVICE_ACCOUNT_TOKEN
+fi
+exec /opt/homebrew/bin/op "$@"

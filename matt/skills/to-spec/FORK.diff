@@ -1,0 +1,21 @@
+diff -ruN -x ADR.md -x FORK.diff upstream/mattpocock-skills/skills/engineering/to-spec/SKILL.md matt/skills/to-spec/SKILL.md
+--- upstream/mattpocock-skills/skills/engineering/to-spec/SKILL.md
++++ matt/skills/to-spec/SKILL.md
+@@ -1,7 +1,6 @@
+ ---
+ name: to-spec
+-description: "今の会話を仕様書にまとめ、プロジェクトの issue tracker に公開する。聞き取りはせず、すでに話し合ったことをまとめるだけ。"
+-disable-model-invocation: true
++description: "今の会話を仕様書にまとめ、プロジェクトの issue tracker に公開する。聞き取りはせず、すでに話し合ったことをまとめるだけ。ユーザーが仕様書や PRD を求めたとき、話し合いで作るものの設計が固まったとき、別のスキルが仕様書の公開を必要とするときに使う。"
+ ---
+ 
+ このスキルは、今の会話のコンテキストとコードベースの理解をもとに仕様書を作る。ユーザーに聞き取りをしてはならない。すでに知っていることをまとめるだけにする。
+diff -ruN -x ADR.md -x FORK.diff upstream/mattpocock-skills/skills/engineering/to-spec/agents/openai.yaml matt/skills/to-spec/agents/openai.yaml
+--- upstream/mattpocock-skills/skills/engineering/to-spec/agents/openai.yaml
++++ matt/skills/to-spec/agents/openai.yaml
+@@ -1,5 +1,3 @@
+ interface:
+   display_name: "To Spec"
+   short_description: "会話を仕様書にまとめる"
+-policy:
+-  allow_implicit_invocation: false
